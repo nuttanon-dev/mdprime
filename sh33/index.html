@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SH3.3 progress dashboard</title>
+<meta name="claude:search" content="Project progress dashboard for the Superheater 3.3 coil panel job, 108 panels. Shows overall progress by phase, days to site delivery, milestones with status, open actions for the customer, technical decisions and a document register. Navy title band with white panels, A client-facing project status page or progress tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--panel:light-dark(#fff,#0e1a3d);--ink:light-dark(#0b1f4b,#e8ecf6);--mute:light-dark(#5a6788,#9aa6c6);--line:light-dark(#dfe4ef,#1f2d57);--band:#0b1f4b;--acc:#e0115f;--ok:#1a8f5a;--wait:#c77700;--plan:light-dark(#8a94ad,#6f7a99)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--band:#050c22}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Red Hat Display",sans-serif}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.15;margin:0 0 14px}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:7.5em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#fff}
+.hero .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;align-items:baseline;font-size:14px;color:#b9c3e0}
+.hero h1{font-size:clamp(30px,4.6vw,50px);line-height:1.08;margin:14px 0 8px;max-width:22ch}
+.hero .lede{max-width:70ch;color:#d6dcef;margin:0 0 26px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:28px}
+.kpi{background:rgba(255,255,255,.07);border-radius:14px;padding:14px 16px}
+.kpi .num{font-size:clamp(34px,4.4vw,46px);font-weight:800;line-height:1}
+.kpi .lab{font-size:14px;color:#c7cfe6;margin-top:6px}
+.kpi.hot .num{color:#ff5c93}
+.phases{display:grid;gap:10px}
+.ph{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 3.2em;gap:12px;align-items:center;font-size:15px}
+.ph .bar{height:14px;border-radius:7px;background:rgba(255,255,255,.12);overflow:hidden}
+.ph .bar i{display:block;height:100%;background:#fff;border-radius:7px}
+.ph.now .bar i{background:var(--acc)}
+.ph .pc{text-align:end;font-weight:700}
+.basis{font-size:13px;color:#9fabcf;margin-top:12px}
+@media(max-width:520px){.ph{grid-template-columns:minmax(0,1fr) 3em}.ph .bar{grid-column:1/-1;order:3}}
+</style>
+<header class="hero band">
+ <div class="wrap">
+  <div class="top"><span>MD Prime Solutions Limited Partnership · Progress report for Welding Alloys (Thailand)</span><span id="upd">Last updated</span></div>
+  <h1>SH3.3 Coil Panels: materials on order, bending starts once drawings are approved</h1>
+  <p class="lede">Fabrication of 108 Superheater 3.3 coil panels under PO BA26004502PO for NPS NPP9. The manufacturer started work on 23 December 2026 and is now purchasing materials. Tube bending and panel assembly will start once fabrication drawings Rev.0 are approved.</p>
+  <div class="kpis">
+   <div class="kpi"><div class="num" id="kOverall">—</div><div class="lab">Overall progress (estimated)</div></div>
+   <div class="kpi"><div class="num" id="kDays">—</div><div class="lab">Days until Lot 1 arrives on site (20 Apr 2027)</div></div>
+   <div class="kpi hot"><div class="num" id="kWa">—</div><div class="lab">Items awaiting WA / NPS</div></div>
+   <div class="kpi"><div class="num" id="kDone">—</div><div class="lab">Milestones completed</div></div>
+  </div>
+  <div class="phases" id="phases"></div>
+  <p class="basis">Overall progress is weighted by phase: engineering and documents 15% · materials 25% · fabrication 35% · inspection and testing 15% · packing and shipping 10%.</p>
+ </div>
+</header>
+
+<style>
+.sec{background:var(--bg)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.c-done{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.c-doing{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.c-wait{background:color-mix(in srgb,var(--wait) 16%,transparent);color:var(--wait)}
+.c-plan{background:color-mix(in srgb,var(--plan) 18%,transparent);color:var(--plan)}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;padding-bottom:16px;position:relative}
+.tl li::before{content:"";position:absolute;left:10px;top:20px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.dot{width:22px;height:22px;border-radius:50%;border:3px solid var(--plan);background:var(--panel);margin-top:2px}
+.dot.done{background:var(--ok);border-color:var(--ok)}
+.dot.doing{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
+.dot.wait{border-color:var(--wait)}
+.tl .t{font-weight:700}
+.tl .m{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px;color:var(--mute)}
+.tl .n{font-size:14px;color:var(--mute);margin-top:2px}
+</style>
+<section class="sec band" id="milestones">
+ <div class="wrap grid2">
+  <div class="panel">
+   <h2>Milestones</h2>
+   <ol class="tl" id="tl"></ol>
+  </div>
+  <div style="display:grid;gap:20px;align-content:start">
+   <div class="panel" id="wa">
+    <h2>Awaiting WA / NPS</h2>
+    <div id="waList"></div>
+   </div>
+   <div class="panel" id="mdp">
+    <h2>In progress at MDP and the manufacturer</h2>
+    <div id="mdpList"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.act{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.act:first-of-type{border-top:0}
+.act .t{font-weight:700}
+.act .d{font-size:14px;color:var(--mute);grid-column:1/-1}
+.act .due{font-size:14px;font-weight:700;text-align:end;white-space:nowrap}
+.act .due.late{color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-size:13px;color:var(--mute);font-weight:500;padding:8px 10px;border-bottom:2px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.k{font-weight:700}
+</style>
+<section class="sec band" id="decisions" style="padding-top:0">
+ <div class="wrap grid2">
+  <div class="panel">
+   <h2>Technical decisions</h2>
+   <table class="stack"><thead><tr><th>Topic</th><th>Decision</th><th>Reference</th></tr></thead><tbody id="dec"></tbody></table>
+  </div>
+  <div class="panel" id="docs">
+   <h2>Document register</h2>
+   <table class="stack"><thead><tr><th>Document</th><th>Date</th><th>Status</th></tr></thead><tbody id="doc"></tbody></table>
+  </div>
+ </div>
+</section>
+
+<style>
+.foot{background:var(--band);color:#c7cfe6;font-size:14px}
+.foot .wrap{display:grid;gap:10px}
+.log{display:grid;gap:6px}
+.log div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px}
+.log b{color:#fff;font-weight:500}
+</style>
+<footer class="foot band">
+ <div class="wrap">
+  <h2 style="color:#fff">Update log</h2>
+  <div class="log" id="log"></div>
+  <p style="margin:14px 0 0">This page is updated by MD Prime Solutions Limited Partnership as work progresses. Open the same link for the latest status. Questions: thanutta.pt@gmail.com</p>
+ </div>
+</footer>
+
+<script>
+{
+// ===== PROJECT DATA: edit this block to update =====
+const UPDATED = "29 Dec 2026, 07:00 (Bangkok)";
+const SITE_DATE = new Date(2027, 3, 20);
+const PHASES = [
+ {name:"Engineering and documents", w:15, p:60},
+ {name:"Materials", w:25, p:10},
+ {name:"Fabrication (bending, assembly, welding)", w:35, p:0},
+ {name:"Inspection and testing", w:15, p:0},
+ {name:"Packing and shipping", w:10, p:0}
+];
+const MILESTONES = [
+ {t:"PO and advance payment received", d:"23 Dec 2026", s:"done"},
+ {t:"Joint meeting and manufacturer factory audit", d:"23 Dec 2026", s:"done"},
+ {t:"Order accepted by manufacturer", d:"23 Dec 2026", s:"done"},
+ {t:"Fabrication drawings M26-46 Rev.0 submitted (42 sheets)", d:"24 Dec 2026", s:"done"},
+ {t:"WA confirmed 4 technical points (letter 015)", d:"25 Dec 2026", s:"done"},
+ {t:"TP347H tubes and other materials ordered", d:"Started 25 Dec 2026", s:"doing", n:"Other components are proceeding. TP347H tubes await confirmation of wall thickness after bending at R60."},
+ {t:"Fabrication drawing approval", d:"Expected after New Year", s:"wait", n:"Awaiting NPS conclusion"},
+ {t:"ITP Rev.2 approval", d:"5 Jan 2027", s:"wait"},
+ {t:"WPS/PQR with JIC, and hydrostatic test procedure", d:"Early Jan 2027", s:"doing"},
+ {t:"Cutting plan and weld map", d:"1 day after drawing approval", s:"plan"},
+ {t:"Material arrival and receiving inspection (MTC, PMI, UTM)", d:"Per production plan", s:"plan"},
+ {t:"Tube bending, solution heat treatment and panel assembly", d:"Per production plan", s:"plan"},
+ {t:"RT, PT and PWHT of dissimilar welds", d:"Per production plan", s:"plan"},
+ {t:"Hydrotest and final inspection (Zoom witness at 50% and 100%)", d:"Per production plan", s:"plan"},
+ {t:"Lot 1 ex-works (at least 54 panels)", d:"5 Apr 2027", s:"plan"},
+ {t:"Lot 2 ex-works", d:"15 Apr 2027", s:"plan"},
+ {t:"Lot 1 arrives at NPS NPP9 site", d:"Before 20 Apr 2027", s:"plan"},
+ {t:"Lot 2 arrives on site", d:"Within 7 days after Lot 1", s:"plan"}
+];
+const WA_ACTIONS = [
+ {t:"Approve fabrication drawings M26-46 Rev.0", d:"Bending and assembly start after approval. If approval slips past the New Year holiday, delivery may move too.", due:"30 Dec 2026", late:true},
+ {t:"Installation of 216 dog bone shield guards", d:"PT on fillet welds per ITP is agreed. Please confirm whether they are installed at the factory or on site.", due:"30 Dec 2026"},
+ {t:"Additional NPS witness points", d:"Currently Zoom witness at 50% and 100% progress.", due:"With ITP Rev.2"},
+ {t:"ITP Rev.2", d:"Per MDP comments of 28 Dec 2026.", due:"5 Jan 2027"},
+ {t:"Select additional ITP items", d:"UTM 100%, third-party RT review and primer painting, as detailed in MDP's email.", due:"5 Jan 2027"},
+ {t:"Detailed drawing with original bend radii", d:"Optional. WA to discuss with NPS.", due:"When available"},
+ {t:"Send the 3-party agreement", d:"MDP will review, sign and return it.", due:"—"}
+];
+const MDP_ACTIONS = [
+ {t:"Wall thickness after bending at R60", d:"Sample bend results with extrados and intrados thickness and ovality, as requested by WA on 28 Dec 2026.", due:"30 Dec 2026"},
+ {t:"Hydrostatic test procedure", d:"21.05 MPa, holding time, temperatures, gauges and demineralized water as requested by WA, for WA approval.", due:"30 Dec 2026"},
+ {t:"Tube wall thickness tolerances", d:"TP347H per SA-213 / SA-1016; 12Cr1MoVG and 20G per GB/T 5310.", due:"30 Dec 2026"},
+ {t:"Fabrication drawings Rev.1", d:"Material name corrected to 12Cr1MoVG; actual weight 33,879.84 kg shown.", due:"With drawing approval"},
+ {t:"Copy of manufacturer's tube order", d:"To be forwarded to WA on receipt.", due:"Early Jan 2027"}
+];
+const DECISIONS = [
+ ["Tube wall thickness","Ordered at quoted thickness Ø42 × 6.0 mm; wall after bending per ASTM A213 / ASME I. WA requested further data on 28 Dec.","015 item 1"],
+ ["12Cr1MoVG short pieces","Option A: welded to the panels at the factory, as drawn","015 item 2"],
+ ["Bend radius","R60 for all bends. Panel dimensions, tube pitch and connections unchanged. Solution heat treatment per PG-19.","015 item 3"],
+ ["Ovality","Not more than 8–10%","014"],
+ ["Hydrotest","21.05 MPa per ASME I with demineralized water. Holding time being finalised as requested by WA (at least 10 minutes).","015 item 4"],
+ ["Total weight","33,879.84 kg as calculated by the manufacturer","Drawings Rev.0"]
+];
+const DOCS = [
+ ["PO BA26004502PO","—","done","Received"],
+ ["Letter 014 and response form","23 Dec 2026","done","Signed by WA"],
+ ["Letter 015 and response form","25 Dec 2026","done","Signed by WA"],
+ ["Fabrication drawings M26-46 Rev.0 (42 sheets)","24 Dec 2026","wait","Awaiting approval"],
+ ["ITP-SH3.3-001 Rev.1 (WA)","25 Dec 2026","doing","MDP comments 28 Dec"],
+ ["Additional technical data from ITP (WA)","28 Dec 2026","doing","Sent to manufacturer"],
+ ["3-party agreement","—","wait","Awaiting WA"]
+];
+const LOG = [
+ ["29 Dec 2026","Progress page created. Status as of documents up to 28 Dec 2026."]
+];
+// ===== END OF PROJECT DATA =====
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LABEL = {done:"Done", doing:"In progress", wait:"Awaiting reply", plan:"Planned"};
+const chip = s => `<span class="chip c-${s}">${LABEL[s]}</span>`;
+
+$("upd").textContent = "Last updated " + UPDATED;
+const overall = PHASES.reduce((a, p) => a + p.w * p.p / 100, 0);
+$("kOverall").textContent = Math.round(overall) + "%";
+const now = new Date(); now.setHours(0,0,0,0);
+$("kDays").textContent = Math.max(0, Math.round((SITE_DATE - now) / 864e5));
+$("kWa").textContent = WA_ACTIONS.length;
+$("kDone").textContent = MILESTONES.filter(m => m.s === "done").length + "/" + MILESTONES.length;
+
+const cur = PHASES.findIndex(p => p.p < 100);
+$("phases").innerHTML = PHASES.map((p, i) =>
+ `<div class="ph${i === cur ? " now" : ""}"><span>${esc(p.name)}</span><span class="bar"><i style="width:${p.p}%"></i></span><span class="pc">${p.p}%</span></div>`).join("");
+
+$("tl").innerHTML = MILESTONES.map(m =>
+ `<li><span class="dot ${m.s}"></span><div><div class="t">${esc(m.t)}</div><div class="m"><span>${esc(m.d)}</span>${chip(m.s)}</div>${m.n ? `<div class="n">${esc(m.n)}</div>` : ""}</div></li>`).join("");
+
+const acts = a => a.map(x =>
+ `<div class="act"><span class="t">${esc(x.t)}</span><span class="due${x.late ? " late" : ""}">${esc(x.due)}</span><span class="d">${esc(x.d)}</span></div>`).join("");
+$("waList").innerHTML = acts(WA_ACTIONS);
+$("mdpList").innerHTML = acts(MDP_ACTIONS);
+
+$("dec").innerHTML = DECISIONS.map(r => `<tr><td class="k">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("");
+$("doc").innerHTML = DOCS.map(r => `<tr><td class="k">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${chip(r[2])} ${esc(r[3])}</td></tr>`).join("");
+$("log").innerHTML = LOG.map(r => `<div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join("");
+}
+</script>
+</body>
+</html>
